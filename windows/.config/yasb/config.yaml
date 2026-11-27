@@ -21,6 +21,7 @@ bars:
       round_corners: true
     window_flags:
       always_on_top: true
+      hide_on_fullscreen: true
       windows_app_bar: true
     dimensions:
       width: 100%
