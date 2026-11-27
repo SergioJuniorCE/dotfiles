@@ -53,6 +53,7 @@ if (-not (Test-Path -LiteralPath $userConfig)) {
 $links = @{
     '.config\opencode'    = '.config\opencode'
     '.config\wezterm'     = '.config\wezterm'
+    '.config\yasb'        = '.config\yasb'
     '.t3\userdata\themes' = '.t3\userdata\themes'
 }
 
@@ -104,6 +105,63 @@ foreach ($entry in $links.GetEnumerator()) {
     New-Item -ItemType Junction -Path $target -Target $source | Out-Null
     Write-Ok "Linked $target"
 }
+
+# --- Status bar: YASB + THide (hides the Windows taskbar YASB replaces) ---
+Write-Step "Status bar apps"
+if (Test-Path 'C:\Program Files\YASB\yasb.exe') {
+    Write-Skip "YASB already installed"
+} else {
+    winget install --id AmN.yasb -e --silent --accept-source-agreements --accept-package-agreements
+}
+
+$thide = 'C:\Program Files\thide\bin\thide.exe'
+if (Test-Path -LiteralPath $thide) {
+    Write-Skip "THide already installed"
+} else {
+    # THide isn't on winget; fetch the release MSI and verify it against the release checksums.
+    $ver  = '0.1.3'
+    $base = "https://github.com/amnweb/thide/releases/download/v$ver"
+    $msiName = "thide-$ver-x64.msi"
+    $tmp  = Join-Path $env:TEMP "thide-$stamp"
+    New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+    $msi  = Join-Path $tmp $msiName
+    Invoke-WebRequest "$base/$msiName" -OutFile $msi -UseBasicParsing
+    # GitHub serves checksums.txt as octet-stream, so save it rather than reading .Content
+    Invoke-WebRequest "$base/checksums.txt" -OutFile (Join-Path $tmp 'checksums.txt') -UseBasicParsing
+    $expected = (Get-Content (Join-Path $tmp 'checksums.txt') |
+        Where-Object { $_ -match [regex]::Escape($msiName) } | Select-Object -First 1) -replace '\s.*$', ''
+    $actual = (Get-FileHash $msi -Algorithm SHA256).Hash
+    if (-not $expected -or $actual -ne $expected.ToUpper()) {
+        throw "THide checksum mismatch (expected '$expected', got '$actual')"
+    }
+    Write-Step "Installing THide $ver (approve the UAC prompt)"
+    $p = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn" -Verb RunAs -Wait -PassThru
+    if ($p.ExitCode -ne 0) { throw "THide install failed (msiexec exit $($p.ExitCode))" }
+    Remove-Item -LiteralPath $tmp -Recurse -Force
+}
+& $thide enable-autostart
+& $thide start
+Write-Ok "THide running and set to start with Windows"
+
+# --- Hotkeys (AutoHotkey) + screenshots (Flameshot on Win+Shift+S via hotkeys.ahk) ---
+Write-Step "AutoHotkey + Flameshot"
+foreach ($pkg in @(
+    @{ Id = 'AutoHotkey.AutoHotkey'; Exe = 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' },
+    @{ Id = 'Flameshot.Flameshot';   Exe = 'C:\Program Files\Flameshot\bin\flameshot.exe' }
+)) {
+    if (Test-Path -LiteralPath $pkg.Exe) { Write-Skip "$($pkg.Id) already installed" }
+    else { winget install --id $pkg.Id -e --silent --accept-source-agreements --accept-package-agreements }
+}
+$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+Set-ItemProperty $runKey -Name Flameshot -Value '"C:\Program Files\Flameshot\bin\flameshot.exe"'
+
+$ahkScript = Join-Path $windowsDir 'AutoHotkey\hotkeys.ahk'
+$lnkPath = Join-Path ([Environment]::GetFolderPath('Startup')) 'hotkeys.ahk - Shortcut.lnk'
+$lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($lnkPath)
+$lnk.TargetPath = $ahkScript
+$lnk.WorkingDirectory = Split-Path $ahkScript
+$lnk.Save()
+Write-Ok "hotkeys.ahk starts with Windows from $ahkScript"
 
 Write-Host ""
 Write-Host "Bootstrap complete." -ForegroundColor Green
