@@ -438,7 +438,7 @@ widgets:
       tooltip: true
       show_only_visible: true
       strict_filtering: true
-      monitor_exclusive: true
+      monitor_exclusive: false # show every open window on both screens' bars
       animation:
         enabled: true
         duration: 200
