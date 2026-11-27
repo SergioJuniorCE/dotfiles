@@ -52,8 +52,6 @@ bars:
       - lines
       - language
       - lines
-      - quick_launch
-      - lines
       - systray
       - wallpapers
       - notifications
