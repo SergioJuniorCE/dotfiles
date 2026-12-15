@@ -106,6 +106,32 @@ foreach ($entry in $links.GetEnumerator()) {
     Write-Ok "Linked $target"
 }
 
+# --- PowerShell profiles (copied/hardlinked into $PROFILE's folder, OneDrive-safe) ---
+$psSrcDir = Join-Path $windowsDir 'WindowsPowerShell'
+if (Test-Path -LiteralPath $psSrcDir) {
+    $psDstDir = Split-Path -Parent $PROFILE
+    if (-not (Test-Path -LiteralPath $psDstDir)) {
+        New-Item -ItemType Directory -Path $psDstDir -Force | Out-Null
+    }
+    Write-Step "Syncing PowerShell profiles -> $psDstDir"
+    foreach ($name in @('profile.ps1', 'Microsoft.PowerShell_profile.ps1')) {
+        $src = Join-Path $psSrcDir $name
+        $dst = Join-Path $psDstDir $name
+        if (-not (Test-Path -LiteralPath $src)) { continue }
+        if (Test-Path -LiteralPath $dst) {
+            $same = (Get-FileHash $src -Algorithm SHA256).Hash -eq (Get-FileHash $dst -Algorithm SHA256).Hash
+            if ($same) {
+                Write-Skip "Already up to date: $dst"
+                continue
+            }
+            Copy-Item -LiteralPath $dst -Destination "$dst.bak-$stamp" -Force
+            Write-Warn "Backed up existing $name to $name.bak-$stamp"
+        }
+        Copy-Item -LiteralPath $src -Destination $dst -Force
+        Write-Ok "Installed $dst"
+    }
+}
+
 # --- Status bar: YASB + THide (hides the Windows taskbar YASB replaces) ---
 Write-Step "Status bar apps"
 if (Test-Path 'C:\Program Files\YASB\yasb.exe') {
