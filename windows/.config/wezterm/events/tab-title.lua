@@ -6,6 +6,7 @@ local wezterm = require('wezterm')
 local Cells = require('utils.cells')
 local OptsValidator = require('utils.opts-validator')
 local ustr = require('utils.str')
+local oled = require('colors.oled')
 
 local nf = wezterm.nerdfonts
 local attr = Cells.attr
@@ -157,29 +158,29 @@ local RV = {
 ---@type table<string, Cells.SegmentColors>
 -- stylua: ignore
 local colors = {
-   text_default          = { bg = '#45475A', fg = '#1C1B19' },
-   text_hover            = { bg = '#7188b0', fg = '#1C1B19' },
-   text_active           = { bg = '#89b4fa', fg = '#11111B' },
+   text_default          = { bg = oled.chrome1, fg = oled.subtle },
+   text_hover            = { bg = oled.chrome2, fg = oled.text },
+   text_active           = { bg = oled.accent,  fg = oled.black },
 
-   unseen_output_default = { bg = '#45475A', fg = '#FFA066' },
-   unseen_output_hover   = { bg = '#7188b0', fg = '#FFA066' },
-   unseen_output_active  = { bg = '#89b4fa', fg = '#FFA066' },
+   unseen_output_default = { bg = oled.chrome1, fg = oled.orange },
+   unseen_output_hover   = { bg = oled.chrome2, fg = oled.orange },
+   unseen_output_active  = { bg = oled.accent,  fg = oled.black },
 
-   scircle_default       = { bg = 'rgba(0, 0, 0, 0.4)', fg = '#45475A' },
-   scircle_hover         = { bg = 'rgba(0, 0, 0, 0.4)', fg = '#7188b0' },
-   scircle_active        = { bg = 'rgba(0, 0, 0, 0.4)', fg = '#89b4fa' },
+   scircle_default       = { bg = oled.black, fg = oled.chrome1 },
+   scircle_hover         = { bg = oled.black, fg = oled.chrome2 },
+   scircle_active        = { bg = oled.black, fg = oled.accent },
 
-   progress_percentage_default    = { bg = '#45475A', fg = '#9df296' },
-   progress_percentage_hover      = { bg = '#7188b0', fg = '#9df296' },
-   progress_percentage_active     = { bg = '#89b4fa', fg = '#9df296' },
+   progress_percentage_default    = { bg = oled.chrome1, fg = oled.green },
+   progress_percentage_hover      = { bg = oled.chrome2, fg = oled.green },
+   progress_percentage_active     = { bg = oled.accent,  fg = oled.black },
 
-   progress_error_default         = { bg = '#45475A', fg = '#fa3970' },
-   progress_error_hover           = { bg = '#7188b0', fg = '#fa3970' },
-   progress_error_active          = { bg = '#89b4fa', fg = '#fa3970' },
+   progress_error_default         = { bg = oled.chrome1, fg = oled.red },
+   progress_error_hover           = { bg = oled.chrome2, fg = oled.red },
+   progress_error_active          = { bg = oled.accent,  fg = oled.black },
 
-   progress_indeterminate_default = { bg = '#45475A', fg = '#f5e0dc' },
-   progress_indeterminate_hover   = { bg = '#7188b0', fg = '#f5e0dc' },
-   progress_indeterminate_active  = { bg = '#89b4fa', fg = '#f5e0dc' },
+   progress_indeterminate_default = { bg = oled.chrome1, fg = oled.text },
+   progress_indeterminate_hover   = { bg = oled.chrome2, fg = oled.text },
+   progress_indeterminate_active  = { bg = oled.accent,  fg = oled.black },
 }
 
 ---
