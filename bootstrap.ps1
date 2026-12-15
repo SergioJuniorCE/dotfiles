@@ -132,6 +132,34 @@ if (Test-Path -LiteralPath $psSrcDir) {
     }
 }
 
+# --- Mono Font: OpenMono Nerd (https://openmono.com) ---
+Write-Step "OpenMono Nerd font"
+$userFontsDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+if (Test-Path -LiteralPath (Join-Path $userFontsDir 'OpenMonoNerd-Regular.ttf')) {
+    Write-Skip "OpenMono Nerd already installed"
+} else {
+    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/anomalyco/openmono/releases/latest' -Headers @{ 'User-Agent' = 'dotfiles-bootstrap' }
+    $asset = $rel.assets | Where-Object { $_.name -match '^OpenMonoNerd-.*\.zip$' } | Select-Object -First 1
+    if (-not $asset) { throw "Could not find OpenMonoNerd zip asset in latest release ($($rel.tag_name))" }
+    $fontTmp = Join-Path $env:TEMP "openmono-$stamp"
+    $fontZip = Join-Path $fontTmp $asset.name
+    $fontOut = Join-Path $fontTmp 'extracted'
+    New-Item -ItemType Directory -Path $fontOut -Force | Out-Null
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $fontZip -UseBasicParsing
+    Expand-Archive -Path $fontZip -DestinationPath $fontOut -Force
+    New-Item -ItemType Directory -Path $userFontsDir -Force | Out-Null
+    $fontsReg = 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'
+    if (-not (Test-Path $fontsReg)) { New-Item -Path $fontsReg -Force | Out-Null }
+    foreach ($f in (Get-ChildItem $fontOut -Recurse -File | Where-Object { $_.Extension -in @('.ttf', '.otf') })) {
+        $dst = Join-Path $userFontsDir $f.Name
+        Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
+        $regName = [System.IO.Path]::GetFileNameWithoutExtension($f.Name) + ' (TrueType)'
+        Set-ItemProperty -Path $fontsReg -Name $regName -Value $dst
+    }
+    Remove-Item -LiteralPath $fontTmp -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Ok "Installed OpenMono Nerd ($($rel.tag_name)) into $userFontsDir"
+}
+
 # --- Status bar: YASB + THide (hides the Windows taskbar YASB replaces) ---
 Write-Step "Status bar apps"
 if (Test-Path 'C:\Program Files\YASB\yasb.exe') {
