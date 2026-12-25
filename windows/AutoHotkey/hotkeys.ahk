@@ -47,12 +47,12 @@ LeftClickOnce() {
     Send("{End}")
 }
 
-; Win+E opens File Pilot instead of Explorer
+; Win+E opens EdenExplorer instead of Explorer
 #e:: {
-    if WinExist("ahk_exe FPilot.exe")
+    if WinExist("ahk_exe EdenExplorer.exe")
         WinActivate()
     else
-        Run("C:\Users\sergi\AppData\Local\Voidstar\FilePilot\FPilot.exe")
+        Run("C:\Users\sergi\AppData\Local\Programs\EdenExplorer\EdenExplorer.exe")
 }
 
 ; Keep PgDn working on its own when used as a prefix key.
