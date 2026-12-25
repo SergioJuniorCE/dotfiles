@@ -28,15 +28,13 @@ if platform.is_win then
 
    options.wsl_domains = {
       {
-         name = 'wsl:ubuntu',
-         distribution = 'Ubuntu',
-         username = 'root',
-         default_cwd = '/root',
+         name = 'wsl:debian',
+         distribution = 'Debian',
+         username = 'sergio',
+         default_cwd = '/home/sergio',
          default_prog = { 'zsh', '-l' },
       },
    }
-
-   options.default_domain = 'wsl:ubuntu'
 
    options.exec_domains = {
       wezterm.exec_domain('exec:powershell', function(cmd)
