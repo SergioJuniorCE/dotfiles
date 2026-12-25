@@ -55,10 +55,13 @@ LeftClickOnce() {
         Run("C:\Users\sergi\AppData\Local\Voidstar\FilePilot\FPilot.exe")
 }
 
-; Win+Shift+S opens Flameshot instead of Snipping Tool
-$#+s:: { ; $ = keyboard hook, so it wins over the Snipping Tool shortcut
-    ; screen --edit = region select on the monitor under the cursor, skips Flameshot's monitor picker
-    Run('"C:\Program Files\Flameshot\bin\flameshot.exe" screen --edit')
+; Keep PgDn working on its own when used as a prefix key.
+PgDn::Send("{PgDn}")
+
+; PgDn+End and Win+Shift+S open Bloodshot.
+PgDn & End::
+$#+s:: { ; Use the keyboard hook to override the Snipping Tool shortcut.
+    Run("C:\Users\sergi\dev\Bloodshot\Bloodshot.exe")
 }
 
 ; Win+T opens WezTerm
