@@ -1237,12 +1237,15 @@ Example: "Windows Media" becomes "windows-media" */
     border-radius: var(--border-radius);
     padding: 0 4px;
     border: 1px solid var(--border);
+    border-bottom: 2px solid transparent;
 }
 .taskbar-widget .app-container.foreground {
     background-color: var(--background2);
+    border-bottom-color: var(--text);
 }
 .taskbar-widget .app-container.flashing {
     background-color: var(--redFlash);
+    border-bottom-color: var(--accent);
 }
 
 .taskbar-widget .app-container.flashing .app-title:hover {
@@ -1255,6 +1258,7 @@ Example: "Windows Media" becomes "windows-media" */
 
 .taskbar-widget .app-container.running {
     background-color: var(--background);
+    border-bottom-color: var(--accent);
 }
 .taskbar-widget .app-container:hover {
     background-color: var(--hover);
