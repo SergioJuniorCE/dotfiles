@@ -215,30 +215,30 @@ if (Test-Path -LiteralPath $thide) {
 & $thide start
 Write-Ok "THide running and set to start with Windows"
 
-# --- Hotkeys (AutoHotkey) + screenshots (Bloodshot on Win+Shift+S via hotkeys.ahk) ---
-Write-Step "AutoHotkey + Bloodshot"
+# --- Hotkeys (AutoHotkey) + screenshots (Redhanded on Win+Shift+S via hotkeys.ahk) ---
+Write-Step "AutoHotkey + Redhanded"
 if (Test-Path -LiteralPath 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe') {
     Write-Skip "AutoHotkey already installed"
 } else {
     winget install --id AutoHotkey.AutoHotkey -e --silent --accept-source-agreements --accept-package-agreements
 }
 
-$bloodshot = Join-Path $env:LOCALAPPDATA 'Programs\Bloodshot\Bloodshot.exe'
-if (Test-Path -LiteralPath $bloodshot) {
-    Write-Skip "Bloodshot already installed"
+$redhanded = Join-Path $env:LOCALAPPDATA 'Programs\Redhanded\Redhanded.exe'
+if (Test-Path -LiteralPath $redhanded) {
+    Write-Skip "Redhanded already installed"
 } else {
-    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/SergioJuniorCE/Bloodshot/releases/latest' -Headers @{ 'User-Agent' = 'dotfiles-bootstrap' }
-    $asset = $rel.assets | Where-Object { $_.name -eq 'Bloodshot.exe' } | Select-Object -First 1
-    if (-not $asset) { throw "Could not find Bloodshot.exe in latest release ($($rel.tag_name))" }
-    New-Item -ItemType Directory -Path (Split-Path $bloodshot) -Force | Out-Null
-    $download = "$bloodshot.download"
+    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/SergioJuniorCE/Redhanded/releases/latest' -Headers @{ 'User-Agent' = 'dotfiles-bootstrap' }
+    $asset = $rel.assets | Where-Object { $_.name -eq 'Redhanded.exe' } | Select-Object -First 1
+    if (-not $asset) { throw "Could not find Redhanded.exe in latest release ($($rel.tag_name))" }
+    New-Item -ItemType Directory -Path (Split-Path $redhanded) -Force | Out-Null
+    $download = "$redhanded.download"
     Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $download -UseBasicParsing
     if ("sha256:$((Get-FileHash $download -Algorithm SHA256).Hash)" -ne $asset.digest) {
         Remove-Item -LiteralPath $download -Force
-        throw "Bloodshot checksum mismatch (expected '$($asset.digest)')"
+        throw "Redhanded checksum mismatch (expected '$($asset.digest)')"
     }
-    Move-Item -LiteralPath $download -Destination $bloodshot
-    Write-Ok "Installed Bloodshot ($($rel.tag_name))"
+    Move-Item -LiteralPath $download -Destination $redhanded
+    Write-Ok "Installed Redhanded ($($rel.tag_name))"
 }
 
 $ahkScript = Join-Path $windowsDir 'AutoHotkey\hotkeys.ahk'

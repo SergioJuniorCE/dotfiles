@@ -20,7 +20,7 @@ My setup for **Windows 11** and **WSL** (Ubuntu, run as root), linked into place
 | **Terminal** | [WezTerm](https://wezterm.org) with [OpenMono](https://openmono.com) Nerd Font |
 | **Shell** | zsh with oh-my-zsh, and tmux, in WSL |
 | **Status bar** | [BloodSB](https://github.com/SergioJuniorCE/BloodSB), a port of YASB written in Blood |
-| **Hotkeys** | [AutoHotkey v2](https://www.autohotkey.com), with [Bloodshot](https://github.com/SergioJuniorCE/Bloodshot) for screenshots |
+| **Hotkeys** | [AutoHotkey v2](https://www.autohotkey.com), with [Redhanded](https://github.com/SergioJuniorCE/Redhanded) for screenshots |
 | **Coding agents** | opencode config and plugins, plus a T3 Code theme |
 
 ## Quick start
@@ -43,7 +43,7 @@ These are my personal settings, so read the scripts first. They install apps and
 │   │   ├── opencode/         # opencode config + plugins
 │   │   ├── wezterm/          # wezterm terminal config
 │   │   └── yasb/             # BloodSB status bar (it uses YASB's folder name)
-│   ├── AutoHotkey/hotkeys.ahk # global hotkeys (Win+Shift+S → Bloodshot)
+│   ├── AutoHotkey/hotkeys.ahk # global hotkeys (Win+Shift+S → Redhanded)
 │   └── .t3/
 │       └── userdata/themes/  # T3 Code custom themes (y3-theme)
 ├── wsl/                      # configs for WSL/Linux
@@ -97,8 +97,8 @@ with `gh auth login`. An existing BloodSB is left as it is.
 
 `windows/AutoHotkey/hotkeys.ahk` (AutoHotkey v2) runs at login via a Startup shortcut that
 `bootstrap.ps1` creates. It includes Win+E → File Pilot, Win+T → WezTerm, Alt+arrows → Home/End,
-and **Win+Shift+S or Print Screen → [Bloodshot](https://github.com/SergioJuniorCE/Bloodshot)**, replacing
-the Snipping Tool. Bootstrap installs AutoHotkey and the latest Bloodshot.
+and **Win+Shift+S or Print Screen → [Redhanded](https://github.com/SergioJuniorCE/Redhanded)**, replacing
+the Snipping Tool. Bootstrap installs AutoHotkey and the latest Redhanded.
 
 ## Prerequisites
 

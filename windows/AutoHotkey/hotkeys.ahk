@@ -59,11 +59,11 @@ LeftClickOnce() {
 ; Keep PgDn working on its own when used as a prefix key.
 PgDn::Send("{PgDn}")
 
-; Print Screen, PgDn+End and Win+Shift+S open Bloodshot.
+; Print Screen, PgDn+End and Win+Shift+S open Redhanded.
 $PrintScreen::
 PgDn & End::
 $#+s:: { ; Use the keyboard hook to override the Snipping Tool shortcut.
-    Run(EnvGet("LOCALAPPDATA") "\Programs\Bloodshot\Bloodshot.exe")
+    Run(EnvGet("LOCALAPPDATA") "\Programs\Redhanded\Redhanded.exe")
 }
 
 ; Win+T opens WezTerm
