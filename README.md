@@ -17,10 +17,10 @@ My setup for **Windows 11** and **WSL** (Ubuntu, run as root), linked into place
 
 | | |
 | --- | --- |
-| **Terminal** | [WezTerm](https://wezterm.org) with JetBrainsMono Nerd Font |
+| **Terminal** | [WezTerm](https://wezterm.org) with [OpenMono](https://openmono.com) Nerd Font |
 | **Shell** | zsh with oh-my-zsh, and tmux, in WSL |
-| **Status bar** | [YASB](https://github.com/amnweb/yasb) with a customized Akira theme and weather |
-| **Hotkeys** | [AutoHotkey v2](https://www.autohotkey.com), with [Flameshot](https://flameshot.org) for screenshots |
+| **Status bar** | [BloodSB](https://github.com/SergioJuniorCE/BloodSB), a port of YASB written in Blood |
+| **Hotkeys** | [AutoHotkey v2](https://www.autohotkey.com), with [Bloodshot](https://github.com/SergioJuniorCE/Bloodshot) for screenshots |
 | **Coding agents** | opencode config and plugins, plus a T3 Code theme |
 
 ## Quick start
@@ -42,8 +42,8 @@ These are my personal settings, so read the scripts first. They install apps and
 │   ├── .config/
 │   │   ├── opencode/         # opencode config + plugins
 │   │   ├── wezterm/          # wezterm terminal config
-│   │   └── yasb/             # YASB status bar (Akira theme + Open-Meteo weather)
-│   ├── AutoHotkey/hotkeys.ahk # global hotkeys (Win+Shift+S → Flameshot)
+│   │   └── yasb/             # BloodSB status bar (it uses YASB's folder name)
+│   ├── AutoHotkey/hotkeys.ahk # global hotkeys (Win+Shift+S → Bloodshot)
 │   └── .t3/
 │       └── userdata/themes/  # T3 Code custom themes (y3-theme)
 ├── wsl/                      # configs for WSL/Linux
@@ -77,67 +77,38 @@ These are my personal settings, so read the scripts first. They install apps and
 `oh-my-zsh` is **not** vendored. The WSL bootstrap installs it from upstream
 when missing, which keeps this repo small and always up-to-date.
 
-## YASB (Windows status bar)
+## BloodSB (Windows status bar)
 
-`windows/.config/yasb/` is the [Akira](https://github.com/amnweb/yasb-themes) theme
-for [YASB](https://github.com/amnweb/yasb), with these changes:
+`windows/.config/yasb/config.yaml` sets up [BloodSB](https://github.com/SergioJuniorCE/BloodSB), which
+reads the same folder as YASB. The bar sits at the bottom of every monitor, with Launchpad and the
+taskbar on the left, and media, volume, weather, the clock and the tray on the right.
 
-- Taskbar widget shows app icons instead of window titles; Komorebi widgets removed.
-- Bar is always on top, so Win+D doesn't hide it.
-- `weather.ps1` feeds a weather widget from [Open-Meteo](https://open-meteo.com)
-  (no API key). Set your location in the `$Lat`/`$Lon`/`$Place` params at the top.
-- The wallpapers widget's `image_path` is machine-specific; edit it in `config.yaml`.
-- Change the color scheme by uncommenting one block in the "colors" section of `styles.css`.
+`bootstrap.ps1` installs the latest build into `%LOCALAPPDATA%\Programs\bloodsb` and starts it with
+Windows. BloodSB has no releases yet, so this needs the [GitHub CLI](https://cli.github.com), signed in
+with `gh auth login`. An existing BloodSB is left as it is.
 
-Install YASB with `winget install AmN.yasb`. It needs the JetBrainsMono Nerd Font (below).
-Akira replaces the Windows taskbar, so hide that with [THide](https://github.com/amnweb/thide/releases)
-(install the x64 MSI, then `thide enable-autostart` and `thide start`).
-`bootstrap.ps1` installs YASB and THide for you.
+- **Coming from YASB?** Run `yasbc stop` and `yasbc disable-autostart` first. Only one of them can run
+  at a time.
+- **Weather:** click the widget to set your city. BloodSB saves it in `blood-weather.json`, which git ignores.
+- **Windows taskbar:** the bar replaces it, so `bootstrap.ps1` also installs
+  [THide](https://github.com/amnweb/thide/releases) to hide it.
 
 ## Hotkeys and screenshots
 
 `windows/AutoHotkey/hotkeys.ahk` (AutoHotkey v2) runs at login via a Startup shortcut that
 `bootstrap.ps1` creates. It includes Win+E → File Pilot, Win+T → WezTerm, Alt+arrows → Home/End,
-and **Win+Shift+S → [Flameshot](https://flameshot.org)** region capture on the monitor under the
-cursor (`flameshot screen --edit`), replacing the Snipping Tool. Bootstrap installs AutoHotkey and
-Flameshot with winget and sets Flameshot to start with Windows.
+and **Win+Shift+S or Print Screen → [Bloodshot](https://github.com/SergioJuniorCE/Bloodshot)**, replacing
+the Snipping Tool. Bootstrap installs AutoHotkey but not Bloodshot: put `Bloodshot.exe` in
+`%LOCALAPPDATA%\Programs\Bloodshot` and fix the user name in the script's paths. It also still installs
+Flameshot, which no hotkey uses now.
 
 ## Prerequisites
 
-### JetBrains Mono Nerd Font
+### OpenMono Nerd Font
 
-The wezterm config (`windows/.config/wezterm/config/fonts.lua`) sets the
-terminal font to **JetBrainsMono Nerd Font**. Without it, wezterm will fall
-back to a default and many Nerd Font glyphs (used by powerline, ls-icons,
-nerd-tree, etc.) will render as boxes or `?`.
-
-#### Install on Windows (recommended — scoop)
-
-```powershell
-scoop bucket add nerd-fonts
-scoop install JetBrainsMono-NF
-```
-
-If the font files are present under `~\scoop\apps\JetBrainsMono-NF\current\`
-but Windows apps don't see them, scoop's post-install step didn't register
-them with `C:\Windows\Fonts`. Re-run it explicitly:
-
-```powershell
-scoop install JetBrainsMono-NF --force
-```
-
-#### Install on Windows (manual)
-
-Download `JetBrainsMono.zip` from
-<https://www.nerdfonts.com/font-downloads>, extract, right-click each
-`.ttf` → **Install for all users**.
-
-#### WSL
-
-Wezterm runs on Windows, so the Windows install above is enough. If you
-also use GUI Linux apps and want JetBrainsMono Nerd Font there, install
-the matching `.ttf` files into `/usr/local/share/fonts/` (or `~/.local/share/fonts/`)
-and run `fc-cache -fv`.
+WezTerm uses **OpenMono Nerd** (`windows/.config/wezterm/config/fonts.lua`). `bootstrap.ps1` downloads it
+from the [OpenMono releases](https://github.com/anomalyco/openmono/releases) and installs it for your user.
+WezTerm runs on Windows, so WSL needs no font of its own.
 
 ## First-time setup
 

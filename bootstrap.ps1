@@ -160,12 +160,30 @@ if (Test-Path -LiteralPath (Join-Path $userFontsDir 'OpenMonoNerd-Regular.ttf'))
     Write-Ok "Installed OpenMono Nerd ($($rel.tag_name)) into $userFontsDir"
 }
 
-# --- Status bar: YASB + THide (hides the Windows taskbar YASB replaces) ---
+# --- Status bar: BloodSB + THide (hides the Windows taskbar BloodSB replaces) ---
 Write-Step "Status bar apps"
-if (Test-Path 'C:\Program Files\YASB\yasb.exe') {
-    Write-Skip "YASB already installed"
+$bloodsb = Join-Path $env:LOCALAPPDATA 'Programs\bloodsb'
+if (Test-Path -LiteralPath (Join-Path $bloodsb 'BloodSB.exe')) {
+    Write-Skip "BloodSB already installed"
 } else {
-    winget install --id AmN.yasb -e --silent --accept-source-agreements --accept-package-agreements
+    # BloodSB has no releases yet, and GitHub only gives CI builds to signed-in users.
+    $repo = 'SergioJuniorCE/BloodSB'
+    $tmp = Join-Path $env:TEMP "bloodsb-$stamp"
+    $run = $null
+    if (Get-Command gh -ErrorAction SilentlyContinue) {
+        $run = gh run list -R $repo -w blood.yaml -b blood-rewrite -s success -L 1 --json databaseId --jq '.[0].databaseId'
+        if ($run) { gh run download $run -R $repo -n yasb-qt-windows-x64 -D $tmp }
+    }
+    if ($run -and $LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath (Join-Path $tmp 'BloodSB.exe'))) {
+        New-Item -ItemType Directory -Path $bloodsb -Force | Out-Null
+        Copy-Item -Path (Join-Path $tmp '*') -Destination $bloodsb -Recurse -Force
+        Remove-Item -LiteralPath $tmp -Recurse -Force
+        & (Join-Path $bloodsb 'yasbc.exe') enable-autostart
+        Start-Process (Join-Path $bloodsb 'BloodSB.exe') -WorkingDirectory $bloodsb
+        Write-Ok "BloodSB installed in $bloodsb"
+    } else {
+        Write-Warn "BloodSB not installed. Install GitHub CLI, run 'gh auth login', then run this script again."
+    }
 }
 
 $thide = 'C:\Program Files\thide\bin\thide.exe'

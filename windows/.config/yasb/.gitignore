@@ -1,3 +1,5 @@
 yasb.log
 backup-*/
 yasb.log.*
+# Written by BloodSB; the weather file holds your location
+blood-*
