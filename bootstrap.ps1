@@ -215,17 +215,31 @@ if (Test-Path -LiteralPath $thide) {
 & $thide start
 Write-Ok "THide running and set to start with Windows"
 
-# --- Hotkeys (AutoHotkey) + screenshots (Flameshot on Win+Shift+S via hotkeys.ahk) ---
-Write-Step "AutoHotkey + Flameshot"
-foreach ($pkg in @(
-    @{ Id = 'AutoHotkey.AutoHotkey'; Exe = 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' },
-    @{ Id = 'Flameshot.Flameshot';   Exe = 'C:\Program Files\Flameshot\bin\flameshot.exe' }
-)) {
-    if (Test-Path -LiteralPath $pkg.Exe) { Write-Skip "$($pkg.Id) already installed" }
-    else { winget install --id $pkg.Id -e --silent --accept-source-agreements --accept-package-agreements }
+# --- Hotkeys (AutoHotkey) + screenshots (Bloodshot on Win+Shift+S via hotkeys.ahk) ---
+Write-Step "AutoHotkey + Bloodshot"
+if (Test-Path -LiteralPath 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe') {
+    Write-Skip "AutoHotkey already installed"
+} else {
+    winget install --id AutoHotkey.AutoHotkey -e --silent --accept-source-agreements --accept-package-agreements
 }
-$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-Set-ItemProperty $runKey -Name Flameshot -Value '"C:\Program Files\Flameshot\bin\flameshot.exe"'
+
+$bloodshot = Join-Path $env:LOCALAPPDATA 'Programs\Bloodshot\Bloodshot.exe'
+if (Test-Path -LiteralPath $bloodshot) {
+    Write-Skip "Bloodshot already installed"
+} else {
+    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/SergioJuniorCE/Bloodshot/releases/latest' -Headers @{ 'User-Agent' = 'dotfiles-bootstrap' }
+    $asset = $rel.assets | Where-Object { $_.name -eq 'Bloodshot.exe' } | Select-Object -First 1
+    if (-not $asset) { throw "Could not find Bloodshot.exe in latest release ($($rel.tag_name))" }
+    New-Item -ItemType Directory -Path (Split-Path $bloodshot) -Force | Out-Null
+    $download = "$bloodshot.download"
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $download -UseBasicParsing
+    if ("sha256:$((Get-FileHash $download -Algorithm SHA256).Hash)" -ne $asset.digest) {
+        Remove-Item -LiteralPath $download -Force
+        throw "Bloodshot checksum mismatch (expected '$($asset.digest)')"
+    }
+    Move-Item -LiteralPath $download -Destination $bloodshot
+    Write-Ok "Installed Bloodshot ($($rel.tag_name))"
+}
 
 $ahkScript = Join-Path $windowsDir 'AutoHotkey\hotkeys.ahk'
 $lnkPath = Join-Path ([Environment]::GetFolderPath('Startup')) 'hotkeys.ahk - Shortcut.lnk'

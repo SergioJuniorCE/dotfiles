@@ -98,9 +98,7 @@ with `gh auth login`. An existing BloodSB is left as it is.
 `windows/AutoHotkey/hotkeys.ahk` (AutoHotkey v2) runs at login via a Startup shortcut that
 `bootstrap.ps1` creates. It includes Win+E → File Pilot, Win+T → WezTerm, Alt+arrows → Home/End,
 and **Win+Shift+S or Print Screen → [Bloodshot](https://github.com/SergioJuniorCE/Bloodshot)**, replacing
-the Snipping Tool. Bootstrap installs AutoHotkey but not Bloodshot: put `Bloodshot.exe` in
-`%LOCALAPPDATA%\Programs\Bloodshot` and fix the user name in the script's paths. It also still installs
-Flameshot, which no hotkey uses now.
+the Snipping Tool. Bootstrap installs AutoHotkey and the latest Bloodshot.
 
 ## Prerequisites
 

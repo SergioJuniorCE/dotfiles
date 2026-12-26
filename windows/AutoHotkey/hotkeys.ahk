@@ -63,7 +63,7 @@ PgDn::Send("{PgDn}")
 $PrintScreen::
 PgDn & End::
 $#+s:: { ; Use the keyboard hook to override the Snipping Tool shortcut.
-    Run("C:\Users\sergi\AppData\Local\Programs\Bloodshot\Bloodshot.exe")
+    Run(EnvGet("LOCALAPPDATA") "\Programs\Bloodshot\Bloodshot.exe")
 }
 
 ; Win+T opens WezTerm
