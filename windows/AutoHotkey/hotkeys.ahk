@@ -53,7 +53,7 @@ LeftClickOnce() {
     if WinExist("ahk_exe EdenExplorer.exe")
         WinActivate()
     else
-        Run("C:\Users\sergi\AppData\Local\Programs\EdenExplorer\EdenExplorer.exe")
+        Run(EnvGet("LOCALAPPDATA") "\Programs\EdenExplorer\EdenExplorer.exe")
 }
 
 ; Keep PgDn working on its own when used as a prefix key.
