@@ -1,6 +1,38 @@
-# dotfiles
+<div align="center">
 
-Synced configuration for two environments: **Windows 11** and **WSL (Ubuntu, run as root)**.
+# ⚙️ dotfiles
+
+**One repo. Two worlds. Zero clicking through settings.**
+
+My setup for **Windows 11** and **WSL** (Ubuntu, run as root), linked into place by one script.
+
+![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
+![WSL Ubuntu](https://img.shields.io/badge/WSL-Ubuntu-E95420?logo=ubuntu&logoColor=white)
+![WezTerm](https://img.shields.io/badge/terminal-WezTerm-4E49EE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-17191d)](LICENSE)
+
+</div>
+
+## The setup
+
+| | |
+| --- | --- |
+| **Terminal** | [WezTerm](https://wezterm.org) with JetBrainsMono Nerd Font |
+| **Shell** | zsh with oh-my-zsh, and tmux, in WSL |
+| **Status bar** | [YASB](https://github.com/amnweb/yasb) with a customized Akira theme and weather |
+| **Hotkeys** | [AutoHotkey v2](https://www.autohotkey.com), with [Flameshot](https://flameshot.org) for screenshots |
+| **Coding agents** | opencode config and plugins, plus a T3 Code theme |
+
+## Quick start
+
+```powershell
+git clone https://github.com/SergioJuniorCE/dotfiles
+cd dotfiles
+.\bootstrap.ps1        # Windows
+.\bootstrap-wsl.ps1    # WSL: pick a distro
+```
+
+These are my personal settings, so read the scripts first. They install apps and link configs into your user folder. Existing folders are renamed to `<name>.bak-<timestamp>`, not deleted. Details are in [First-time setup](#first-time-setup).
 
 ## Layout
 
@@ -55,6 +87,7 @@ for [YASB](https://github.com/amnweb/yasb), with these changes:
 - `weather.ps1` feeds a weather widget from [Open-Meteo](https://open-meteo.com)
   (no API key). Set your location in the `$Lat`/`$Lon`/`$Place` params at the top.
 - The wallpapers widget's `image_path` is machine-specific; edit it in `config.yaml`.
+- Change the color scheme by uncommenting one block in the "colors" section of `styles.css`.
 
 Install YASB with `winget install AmN.yasb`. It needs the JetBrainsMono Nerd Font (below).
 Akira replaces the Windows taskbar, so hide that with [THide](https://github.com/amnweb/thide/releases)
@@ -68,7 +101,6 @@ Akira replaces the Windows taskbar, so hide that with [THide](https://github.com
 and **Win+Shift+S → [Flameshot](https://flameshot.org)** region capture on the monitor under the
 cursor (`flameshot screen --edit`), replacing the Snipping Tool. Bootstrap installs AutoHotkey and
 Flameshot with winget and sets Flameshot to start with Windows.
-Change the color scheme by uncommenting one block in the "colors" section of `styles.css`.
 
 ## Prerequisites
 
@@ -163,7 +195,7 @@ overwritten).
 If you ever want to run `bootstrap.sh` directly from inside WSL:
 
 ```bash
-bash /mnt/c/Users/ivann/dotfiles/bootstrap.sh /mnt/c/Users/ivann/dotfiles
+bash /mnt/c/Users/<you>/dotfiles/bootstrap.sh /mnt/c/Users/<you>/dotfiles
 ```
 
 ## API keys
@@ -175,9 +207,7 @@ opencode, set the keys in the live config files:
 - WSL:     edit `wsl/.config/opencode/opencode.jsonc`
 
 The committed files contain placeholder empty strings with a `// Set your API
-key here` comment. If you prefer not to keep keys in this private repo at
-all, you can move them to a separate `.env` file (gitignored) and load them
-into opencode via a wrapper.
+key here` comment. This repo is public, so never commit a real key.
 
 ## Adding a new config
 
