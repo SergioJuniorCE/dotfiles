@@ -9,7 +9,9 @@ Synced configuration for two environments: **Windows 11** and **WSL (Ubuntu, run
 ├── windows/                  # configs for native Windows
 │   ├── .config/
 │   │   ├── opencode/         # opencode config + plugins
-│   │   └── wezterm/          # wezterm terminal config
+│   │   ├── wezterm/          # wezterm terminal config
+│   │   └── yasb/             # YASB status bar (Akira theme + Open-Meteo weather)
+│   ├── AutoHotkey/hotkeys.ahk # global hotkeys (Win+Shift+S → Flameshot)
 │   └── .t3/
 │       └── userdata/themes/  # T3 Code custom themes (y3-theme)
 ├── wsl/                      # configs for WSL/Linux
@@ -32,6 +34,7 @@ Synced configuration for two environments: **Windows 11** and **WSL (Ubuntu, run
 |---|---|---|
 | Windows | `windows/.config/opencode/` | `%USERPROFILE%\.config\opencode` (junction) |
 | Windows | `windows/.config/wezterm/`  | `%USERPROFILE%\.config\wezterm` (junction) |
+| Windows | `windows/.config/yasb/`     | `%USERPROFILE%\.config\yasb` (junction) |
 | Windows | `windows/.t3/userdata/themes/` | `%USERPROFILE%\.t3\userdata\themes` (junction) |
 | WSL     | `wsl/.zshrc`        | `~/.zshrc` (symlink) |
 | WSL     | `wsl/.bashrc`       | `~/.bashrc` (symlink) |
@@ -41,6 +44,31 @@ Synced configuration for two environments: **Windows 11** and **WSL (Ubuntu, run
 
 `oh-my-zsh` is **not** vendored. The WSL bootstrap installs it from upstream
 when missing, which keeps this repo small and always up-to-date.
+
+## YASB (Windows status bar)
+
+`windows/.config/yasb/` is the [Akira](https://github.com/amnweb/yasb-themes) theme
+for [YASB](https://github.com/amnweb/yasb), with these changes:
+
+- Taskbar widget shows app icons instead of window titles; Komorebi widgets removed.
+- Bar is always on top, so Win+D doesn't hide it.
+- `weather.ps1` feeds a weather widget from [Open-Meteo](https://open-meteo.com)
+  (no API key). Set your location in the `$Lat`/`$Lon`/`$Place` params at the top.
+- The wallpapers widget's `image_path` is machine-specific; edit it in `config.yaml`.
+
+Install YASB with `winget install AmN.yasb`. It needs the JetBrainsMono Nerd Font (below).
+Akira replaces the Windows taskbar, so hide that with [THide](https://github.com/amnweb/thide/releases)
+(install the x64 MSI, then `thide enable-autostart` and `thide start`).
+`bootstrap.ps1` installs YASB and THide for you.
+
+## Hotkeys and screenshots
+
+`windows/AutoHotkey/hotkeys.ahk` (AutoHotkey v2) runs at login via a Startup shortcut that
+`bootstrap.ps1` creates. It includes Win+E → File Pilot, Win+T → WezTerm, Alt+arrows → Home/End,
+and **Win+Shift+S → [Flameshot](https://flameshot.org)** region capture on the monitor under the
+cursor (`flameshot screen --edit`), replacing the Snipping Tool. Bootstrap installs AutoHotkey and
+Flameshot with winget and sets Flameshot to start with Windows.
+Change the color scheme by uncommenting one block in the "colors" section of `styles.css`.
 
 ## Prerequisites
 

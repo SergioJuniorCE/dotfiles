@@ -6,10 +6,11 @@ local options = {
 }
 
 if platform.is_win then
+   options.default_prog = { 'powershell.exe', '-NoLogo' }
    options.launch_menu = {
       {
-         label = 'WSL Ubuntu (root)',
-         domain = { DomainName = 'wsl:ubuntu' },
+         label = 'WSL Debian (sergio)',
+         domain = { DomainName = 'wsl:debian' },
       },
       {
          label = 'PowerShell Desktop',

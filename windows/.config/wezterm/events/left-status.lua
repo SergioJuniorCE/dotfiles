@@ -1,5 +1,6 @@
 local wezterm = require('wezterm')
 local Cells = require('utils.cells')
+local oled = require('colors.oled')
 
 local nf = wezterm.nerdfonts
 local attr = Cells.attr
@@ -13,8 +14,8 @@ local GLYPH_KEY = nf.md_key --[[ '󰌆' ]]
 
 ---@type table<string, Cells.SegmentColors>
 local colors = {
-   default = { bg = '#fab387', fg = '#1c1b19' },
-   scircle = { bg = 'rgba(0, 0, 0, 0.4)', fg = '#fab387' },
+   default = { bg = oled.orange, fg = oled.black },
+   scircle = { bg = oled.black, fg = oled.orange },
 }
 
 local cells = Cells:new()

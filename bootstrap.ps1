@@ -53,6 +53,7 @@ if (-not (Test-Path -LiteralPath $userConfig)) {
 $links = @{
     '.config\opencode'    = '.config\opencode'
     '.config\wezterm'     = '.config\wezterm'
+    '.config\yasb'        = '.config\yasb'
     '.t3\userdata\themes' = '.t3\userdata\themes'
 }
 
@@ -104,6 +105,117 @@ foreach ($entry in $links.GetEnumerator()) {
     New-Item -ItemType Junction -Path $target -Target $source | Out-Null
     Write-Ok "Linked $target"
 }
+
+# --- PowerShell profiles (copied/hardlinked into $PROFILE's folder, OneDrive-safe) ---
+$psSrcDir = Join-Path $windowsDir 'WindowsPowerShell'
+if (Test-Path -LiteralPath $psSrcDir) {
+    $psDstDir = Split-Path -Parent $PROFILE
+    if (-not (Test-Path -LiteralPath $psDstDir)) {
+        New-Item -ItemType Directory -Path $psDstDir -Force | Out-Null
+    }
+    Write-Step "Syncing PowerShell profiles -> $psDstDir"
+    foreach ($name in @('profile.ps1', 'Microsoft.PowerShell_profile.ps1')) {
+        $src = Join-Path $psSrcDir $name
+        $dst = Join-Path $psDstDir $name
+        if (-not (Test-Path -LiteralPath $src)) { continue }
+        if (Test-Path -LiteralPath $dst) {
+            $same = (Get-FileHash $src -Algorithm SHA256).Hash -eq (Get-FileHash $dst -Algorithm SHA256).Hash
+            if ($same) {
+                Write-Skip "Already up to date: $dst"
+                continue
+            }
+            Copy-Item -LiteralPath $dst -Destination "$dst.bak-$stamp" -Force
+            Write-Warn "Backed up existing $name to $name.bak-$stamp"
+        }
+        Copy-Item -LiteralPath $src -Destination $dst -Force
+        Write-Ok "Installed $dst"
+    }
+}
+
+# --- Mono Font: OpenMono Nerd (https://openmono.com) ---
+Write-Step "OpenMono Nerd font"
+$userFontsDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+if (Test-Path -LiteralPath (Join-Path $userFontsDir 'OpenMonoNerd-Regular.ttf')) {
+    Write-Skip "OpenMono Nerd already installed"
+} else {
+    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/anomalyco/openmono/releases/latest' -Headers @{ 'User-Agent' = 'dotfiles-bootstrap' }
+    $asset = $rel.assets | Where-Object { $_.name -match '^OpenMonoNerd-.*\.zip$' } | Select-Object -First 1
+    if (-not $asset) { throw "Could not find OpenMonoNerd zip asset in latest release ($($rel.tag_name))" }
+    $fontTmp = Join-Path $env:TEMP "openmono-$stamp"
+    $fontZip = Join-Path $fontTmp $asset.name
+    $fontOut = Join-Path $fontTmp 'extracted'
+    New-Item -ItemType Directory -Path $fontOut -Force | Out-Null
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $fontZip -UseBasicParsing
+    Expand-Archive -Path $fontZip -DestinationPath $fontOut -Force
+    New-Item -ItemType Directory -Path $userFontsDir -Force | Out-Null
+    $fontsReg = 'HKCU:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts'
+    if (-not (Test-Path $fontsReg)) { New-Item -Path $fontsReg -Force | Out-Null }
+    foreach ($f in (Get-ChildItem $fontOut -Recurse -File | Where-Object { $_.Extension -in @('.ttf', '.otf') })) {
+        $dst = Join-Path $userFontsDir $f.Name
+        Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
+        $regName = [System.IO.Path]::GetFileNameWithoutExtension($f.Name) + ' (TrueType)'
+        Set-ItemProperty -Path $fontsReg -Name $regName -Value $dst
+    }
+    Remove-Item -LiteralPath $fontTmp -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Ok "Installed OpenMono Nerd ($($rel.tag_name)) into $userFontsDir"
+}
+
+# --- Status bar: YASB + THide (hides the Windows taskbar YASB replaces) ---
+Write-Step "Status bar apps"
+if (Test-Path 'C:\Program Files\YASB\yasb.exe') {
+    Write-Skip "YASB already installed"
+} else {
+    winget install --id AmN.yasb -e --silent --accept-source-agreements --accept-package-agreements
+}
+
+$thide = 'C:\Program Files\thide\bin\thide.exe'
+if (Test-Path -LiteralPath $thide) {
+    Write-Skip "THide already installed"
+} else {
+    # THide isn't on winget; fetch the release MSI and verify it against the release checksums.
+    $ver  = '0.1.3'
+    $base = "https://github.com/amnweb/thide/releases/download/v$ver"
+    $msiName = "thide-$ver-x64.msi"
+    $tmp  = Join-Path $env:TEMP "thide-$stamp"
+    New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+    $msi  = Join-Path $tmp $msiName
+    Invoke-WebRequest "$base/$msiName" -OutFile $msi -UseBasicParsing
+    # GitHub serves checksums.txt as octet-stream, so save it rather than reading .Content
+    Invoke-WebRequest "$base/checksums.txt" -OutFile (Join-Path $tmp 'checksums.txt') -UseBasicParsing
+    $expected = (Get-Content (Join-Path $tmp 'checksums.txt') |
+        Where-Object { $_ -match [regex]::Escape($msiName) } | Select-Object -First 1) -replace '\s.*$', ''
+    $actual = (Get-FileHash $msi -Algorithm SHA256).Hash
+    if (-not $expected -or $actual -ne $expected.ToUpper()) {
+        throw "THide checksum mismatch (expected '$expected', got '$actual')"
+    }
+    Write-Step "Installing THide $ver (approve the UAC prompt)"
+    $p = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn" -Verb RunAs -Wait -PassThru
+    if ($p.ExitCode -ne 0) { throw "THide install failed (msiexec exit $($p.ExitCode))" }
+    Remove-Item -LiteralPath $tmp -Recurse -Force
+}
+& $thide enable-autostart
+& $thide start
+Write-Ok "THide running and set to start with Windows"
+
+# --- Hotkeys (AutoHotkey) + screenshots (Flameshot on Win+Shift+S via hotkeys.ahk) ---
+Write-Step "AutoHotkey + Flameshot"
+foreach ($pkg in @(
+    @{ Id = 'AutoHotkey.AutoHotkey'; Exe = 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' },
+    @{ Id = 'Flameshot.Flameshot';   Exe = 'C:\Program Files\Flameshot\bin\flameshot.exe' }
+)) {
+    if (Test-Path -LiteralPath $pkg.Exe) { Write-Skip "$($pkg.Id) already installed" }
+    else { winget install --id $pkg.Id -e --silent --accept-source-agreements --accept-package-agreements }
+}
+$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+Set-ItemProperty $runKey -Name Flameshot -Value '"C:\Program Files\Flameshot\bin\flameshot.exe"'
+
+$ahkScript = Join-Path $windowsDir 'AutoHotkey\hotkeys.ahk'
+$lnkPath = Join-Path ([Environment]::GetFolderPath('Startup')) 'hotkeys.ahk - Shortcut.lnk'
+$lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($lnkPath)
+$lnk.TargetPath = $ahkScript
+$lnk.WorkingDirectory = Split-Path $ahkScript
+$lnk.Save()
+Write-Ok "hotkeys.ahk starts with Windows from $ahkScript"
 
 Write-Host ""
 Write-Host "Bootstrap complete." -ForegroundColor Green

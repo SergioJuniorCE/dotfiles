@@ -3,3 +3,4 @@ node_modules/
 *.swp
 *.swo
 Thumbs.db
+windows/.config/opencode/service.json
