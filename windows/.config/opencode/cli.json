@@ -1,0 +1,26 @@
+{
+  "theme": {
+    "name": "opencode"
+  },
+  "diffs": {
+    "wrap": "word",
+    "view": "auto"
+  },
+  "session": {
+    "sidebar": "auto",
+    "scrollbar": true,
+    "thinking": "show",
+    "terminal": true,
+    "image_preview": false,
+    "permissions": "autoaccept"
+  },
+  "animations": true,
+  "tabs": {
+    "layout": "horizontal",
+    "indicators": "status"
+  },
+  "attention": {
+    "enabled": true,
+    "volume": 0.9999999999999999
+  }
+}
